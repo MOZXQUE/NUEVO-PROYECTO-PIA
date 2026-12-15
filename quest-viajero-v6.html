@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOAD · Descubre tu estilo de viaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8F3; --card:#fff; --ink:#2B2F1C; --ink-2:#646850; --line:#E7E2D6; --sand:#F3EEE3;
+  --accent:#B45F14; --accent-d:#8F4A0E; --accent-soft:#FBEEDD; --olive:#7A7637; --olive-soft:#EFEEDC;
+  --r:16px; --ease:cubic-bezier(.2,.7,.2,1);
+  --display:'Outfit',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font:400 1rem/1.6 var(--body);color:var(--ink);background:var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+
+.app{max-width:880px;margin:0 auto;padding:20px 20px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px}
+.top img{height:42px;width:auto;display:block}
+.top-actions{display:flex;align-items:center;gap:8px}
+
+/* ===== Selector de idioma ===== */
+.lang{font:inherit;font-size:.875rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s}
+.lang:hover{border-color:var(--ink-2)}
+
+/* ===== Botones ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:600;border:1.5px solid var(--line);background:var(--card);transition:transform .2s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.btn:hover:not(:disabled){border-color:var(--ink-2);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent-d);border-color:var(--accent-d);box-shadow:0 8px 20px -8px rgba(180,95,20,.6)}
+.btn.sm{padding:8px 16px;font-size:.875rem}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+
+/* ===== Progreso ===== */
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.step-count{margin:10px 0 28px;font-size:.875rem;color:var(--ink-2);min-height:1.4em}
+
+/* ===== Pasos ===== */
+.step{animation:in .45s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.step h1,.step h2{font-size:clamp(1.75rem,4.5vw,2.6rem);margin-bottom:10px;outline:none}
+.sub{color:var(--ink-2);max-width:56ch;margin-bottom:28px}
+.intro{padding:24px 0 8px}
+.intro .btn{margin-top:8px;padding:15px 32px;font-size:1.05rem}
+
+.options{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.option{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);transition:transform .2s var(--ease),border-color .2s,background .2s,box-shadow .2s}
+.option:hover{transform:translateY(-3px);border-color:var(--olive);box-shadow:0 10px 24px -14px rgba(43,47,28,.35)}
+.option .emoji{font-size:1.9rem;line-height:1;margin-bottom:8px}
+.option b{font:600 1.05rem var(--display)}
+.option small{color:var(--ink-2);font-size:.875rem;line-height:1.4}
+.option::after{content:"✓";position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;display:grid;place-items:center;transform:scale(0);transition:transform .3s var(--ease)}
+.option[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.option[aria-pressed=true]::after{transform:scale(1)}
+
+/* ===== Presupuesto ===== */
+.budget-value{font:700 clamp(2.4rem,8vw,3.6rem)/1 var(--display);color:var(--accent)}
+.budget-value small{font:400 1rem var(--body);color:var(--ink-2);margin-left:6px}
+input[type=range]{--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:8px;margin:28px 0 8px;border-radius:8px;cursor:pointer;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:6px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.2);transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:6px solid var(--accent)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.range-ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--ink-2)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:24px}
+.tier{padding:14px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);transition:.2s var(--ease)}
+.tier:hover{border-color:var(--olive)}
+.tier b{display:block;font-family:var(--display)}
+.tier small{color:var(--ink-2)}
+.tier.on{border-color:var(--accent);background:var(--accent-soft)}
+
+/* ===== Mapamundi giratorio ===== */
+.globe{position:relative;aspect-ratio:1.697;min-height:300px;width:100%;overflow:hidden;background:#fff;border:1.5px solid var(--line);border-radius:22px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.globe.grabbing{cursor:grabbing}
+.strip{position:absolute;inset:0 auto 0 0;background-repeat:repeat-x;will-change:transform}
+.pin{position:absolute;width:34px;height:44px;margin:-44px 0 0 -17px;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.pin svg{width:100%;height:100%;fill:var(--accent)}
+.pin.drop{animation:drop .5s var(--ease)}
+@keyframes drop{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.globe3d{height:clamp(320px,62vh,520px);width:100%;border:1.5px solid var(--line);border-radius:22px;background:radial-gradient(circle at 50% 45%,#fff 0,#F3EEE3 100%);cursor:grab;touch-action:none;overflow:hidden}
+.globe3d canvas{display:block}
+.globe-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.zone{flex:1;min-width:180px;text-align:center;color:var(--ink-2);font-size:.95rem}
+.zone b{color:var(--ink)}
+
+/* ===== Navegación ===== */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.nav .hint{flex:1;text-align:center;font-size:.85rem;color:var(--ink-2)}
+
+/* ===== Resultados ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px;animation:in .5s var(--ease) both}
+.card h3{font-size:1.3rem;margin-bottom:4px}
+.card .sub{margin:0 0 14px}
+.profile{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.profile .big{font-size:2.6rem;width:72px;height:72px;display:grid;place-items:center;background:var(--accent-soft);border-radius:20px;flex-shrink:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{padding:3px 12px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--olive-soft);color:#55521F}
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dest{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--sand);color:#fff}
+.dest img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.dest:hover img{transform:scale(1.06)}
+.dest span{position:absolute;inset:auto 0 0;padding:24px 10px 8px;background:linear-gradient(transparent,rgba(30,32,18,.85));font-size:.8rem;line-height:1.3}
+.dest b{display:block;font-size:.9rem}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.summary div{padding:12px;background:var(--bg);border-radius:12px}
+.summary small{display:block;color:var(--ink-2);font-size:.78rem}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+
+/* ===== Aviso ===== */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:10;width:min(92vw,380px)}
+.toast{padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:.9rem;animation:in .3s var(--ease);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.toast.error{background:#8A2F14}
+
+@media(max-width:560px){.app{padding:14px 14px 40px}.top{flex-wrap:wrap}.top img{height:34px}.btn.sm span{display:none}.nav .hint{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img id="logo" alt="GOAD - Go of Adventure">
+    <div class="top-actions">
+      <select class="lang" id="lang" data-i18n-attr="aria-label:lang"></select>
+      <button class="btn sm ghost" data-a="skip" data-i18n="skip"></button>
+      <button class="btn sm primary" data-a="login" data-i18n="login"></button>
+    </div>
+  </header>
+
+  <div class="progress" role="progressbar" data-i18n-attr="aria-label:progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+  <p class="step-count" id="count"></p>
+
+  <main id="steps">
+    <section class="step intro" data-step="0">
+      <h1 tabindex="-1" data-i18n="intro.t"></h1>
+      <p class="sub" data-i18n="intro.s"></p>
+      <button class="btn primary" data-a="next" data-i18n="intro.b"></button>
+    </section>
+
+    <section class="step" data-step="4" hidden>
+      <h2 tabindex="-1" data-i18n="budget.t"></h2>
+      <p class="sub" data-i18n="budget.s"></p>
+      <div class="budget-value" aria-live="polite"><span id="bval">$1,500</span><small data-i18n="budget.per"></small></div>
+      <input type="range" id="budget" min="300" max="6000" step="50" value="1500" data-i18n-attr="aria-label:budget.aria">
+      <div class="range-ends"><span>$300</span><span>$6,000+</span></div>
+      <div class="tiers" id="tiers"></div>
+    </section>
+
+    <section class="step" data-step="5" hidden>
+      <h2 tabindex="-1" data-i18n="map.t"></h2>
+      <p class="sub" data-i18n="map.s"></p>
+      <div class="globe" id="globe" tabindex="0" role="application" data-i18n-attr="aria-label:map.aria">
+        <div class="strip" id="strip">
+          <span class="pin" hidden><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0zm0 16a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg></span>
+          <span class="pin" hidden><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0zm0 16a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg></span>
+          <span class="pin" hidden><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0zm0 16a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg></span>
+        </div>
+      </div>
+      <div class="globe3d" id="globe3d" tabindex="0" role="application" data-i18n-attr="aria-label:map.aria3d" hidden></div>
+      <div class="globe-bar">
+        <button class="btn sm" data-a="spin-l" data-i18n="map.spinL" data-i18n-attr="aria-label:map.spinLa"></button>
+        <p class="zone" id="zone" aria-live="polite"></p>
+        <button class="btn sm" data-a="spin-r" data-i18n="map.spinR" data-i18n-attr="aria-label:map.spinRa"></button>
+        <button class="btn sm ghost" data-a="clear" id="clear" data-i18n="map.clear" hidden></button>
+        <button class="btn sm" data-a="mode" id="mode"></button>
+      </div>
+    </section>
+
+    <section class="step" data-step="6" hidden><h2 tabindex="-1" class="sr" style="position:absolute;left:-9999px" data-i18n="res.h"></h2><div id="results"></div></section>
+  </main>
+
+  <nav class="nav" id="nav" hidden>
+    <button class="btn" data-a="prev" data-i18n="nav.prev"></button>
+    <span class="hint" id="hint"></span>
+    <button class="btn primary" data-a="next" id="next"></button>
+  </nav>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== IMÁGENES: pega aquí tus dos imágenes en base64 (las del archivo original) =====
+   map:  la que está en  .strip{ background:url(data:image/png;base64,...) }
+   logo: la que está en  <img src="data:image/png;base64,..."> de la cabecera            */
+const ASSETS = {
+  map:  'PEGA_AQUI_EL_BASE64_DEL_MAPA',
+  logo: 'PEGA_AQUI_EL_BASE64_DEL_LOGO'
+};
+
+/* ===== Enlaces de tu sitio: pon aquí tus URLs reales ===== */
+const URLS = { login: '', skip: '', plan: '' };
+
+/* ============================================================
+   TRADUCCIONES
+   Para añadir un idioma: copia un bloque, cámbiale la clave
+   (ej. 'it'), tradúcelo y agrégalo en LANGS.
+   ============================================================ */
+const LANGS = { es: 'Español', en: 'English', pt: 'Português', fr: 'Français' };
+
+const DICT = {
+es: {
+  title: "GOAD · Descubre tu estilo de viaje", lang: "Idioma", skip: "Omitir", login: "Iniciar sesión", progress: "Progreso del cuestionario",
+  intro: { t: "¿Qué tipo de viajero eres?", s: "Responde 5 preguntas rápidas y descubre tu perfil viajero, con destinos que encajan contigo. La última es la más divertida: pondrás tu próxima aventura en el mapa.", b: "Comenzar mi quest" },
+  count: "Pregunta {n} de 5",
+  q1: { t: "¿Cuál es tu tipo de viaje ideal?", s: "Elige la esencia de tu próxima aventura. Solo una." },
+  q2: { t: "¿Qué clima te hace sentir vivo?", s: "Piensa en cómo quieres sentir el aire en la piel." },
+  q3: { t: "¿Qué actividad te define?", s: "La que te hace perder la noción del tiempo." },
+  budget: { t: "¿Cuánto quieres invertir en tu viaje?", s: "Desliza para elegir tu rango semanal por persona. Incluye alojamiento, comida y actividades.", per: "por semana", aria: "Presupuesto semanal en dólares" },
+  tier: ["Económico", "Moderado", "Confort", "Lujo"],
+  map: { t: "Dale un giro al mapamundi y pon el dedo donde quieres que sea tu próxima aventura", s: "Arrastra el mapa para girarlo y toca el lugar que te llama. Puedes mover tu marca las veces que quieras.",
+    aria: "Mapamundi giratorio. Usa las flechas para girar.", aria3d: "Globo 3D. Arrastra para girarlo y toca para marcar.",
+    spinL: "◀ Girar", spinLa: "Girar a la izquierda", spinR: "Girar ▶", spinRa: "Girar a la derecha",
+    empty: "Toca el mapa para dejar tu marca", set: "Tu próxima aventura: {z}", clear: "Quitar marca", flat: "Ver mapa plano", globe: "Ver globo 3D" },
+  nav: { prev: "Atrás", next: "Siguiente", profile: "Ver mi perfil", pick: "Elige una opción para continuar" },
+  res: { h: "Tu resultado", profile: "Tu perfil viajero", dests: "Tus destinos ideales", destsSub: "Elegidos según tu perfil y el lugar que marcaste.",
+    summary: "Tu resumen", summarySub: "Lo que elegiste en cada paso.", type: "Tipo de viaje", climate: "Clima", activity: "Actividad", budget: "Presupuesto",
+    perWeek: "{v} / semana", pin: "Tu marca en el mapa", plan: "Planear mi viaje", save: "Guardar perfil", share: "Compartir", restart: "Repetir cuestionario" },
+  toast: { skip: "Conecta “Omitir” con tu página en URLS.skip", login: "Conecta “Iniciar sesión” con tu página en URLS.login", plan: "Conecta “Planear viaje” con tu página en URLS.plan",
+    saved: "Perfil guardado en este dispositivo", saveErr: "No se pudo guardar el perfil", copied: "Enlace copiado", shareErr: "No se pudo compartir" },
+  share: { title: "Mi perfil viajero GOAD", text: "Soy {p} {i}. ¿Y tú?" },
+  o: {
+    playa: ["Playa y relax", "Sol, mar y desconexión total"], montana: ["Montaña y aventura", "Senderismo, vistas épicas y aire puro"],
+    ciudad: ["Ciudad y cultura", "Museos, gastronomía y vida urbana"], selva: ["Selva y naturaleza", "Vida salvaje, cascadas y biodiversidad"],
+    desierto: ["Desierto y estrellas", "Dunas, atardeceres y cielos infinitos"], islas: ["Islas y buceo", "Aguas cristalinas y arrecifes"],
+    tropical: ["Tropical", "25-32 °C todo el año, cálido y húmedo"], mediterraneo: ["Mediterráneo", "Inviernos suaves y veranos soleados"],
+    templado: ["Templado", "Cuatro estaciones, 10-25 °C"], frio: ["Frío", "Nieve y auroras boreales"], seco: ["Árido", "Días de calor seco y noches frescas"],
+    senderismo: ["Senderismo y trekking", "Caminar y descubrir senderos"], snorkel: ["Snorkel y buceo", "Arrecifes y vida marina"],
+    cultura: ["Museos e historia", "Arte, arquitectura y patrimonio"], gastronomia: ["Gastronomía local", "Mercados, clases y sabores auténticos"],
+    fotografia: ["Fotografía de viaje", "Paisajes, calles y luz dorada"], deportes: ["Deportes extremos", "Surf, escalada y rafting"],
+    wellness: ["Bienestar y spa", "Yoga, meditación y descanso"], "vida-nocturna": ["Vida nocturna", "Bares, música en vivo y rooftops"],
+    roadtrip: ["Road trip escénico", "Rutas panorámicas y libertad total"], voluntariado: ["Voluntariado", "Proyectos sociales y conservación"]
+  },
+  tag: { playa: "playa", islas: "islas", montana: "montaña", selva: "selva", ciudad: "ciudad", desierto: "desierto" },
+  p: {
+    "explorador-natural": ["Explorador natural", "Te mueve la curiosidad por lo salvaje. Buscas lugares donde la naturaleza impone sus reglas: selvas, montañas remotas y desiertos son tu hábitat."],
+    "amante-playa": ["Alma de playa", "El sonido de las olas es tu banda sonora. Aguas cristalinas, arena blanca y atardeceres naranjas. Tu viaje ideal incluye snorkel, cocos y cero preocupaciones."],
+    "urbanita-cultural": ["Urbanita cultural", "La ciudad es tu museo al aire libre: arquitectura que cuenta historias, mercados donde perderse y buena mesa en cada esquina."],
+    "aventurero-extremo": ["Aventurero extremo", "La adrenalina es tu combustible. Escalada, rafting y trekking técnico en paisajes que quitan el aliento."],
+    "viajero-bienestar": ["Viajero bienestar", "Tu viaje es un retiro para el alma: yoga al amanecer, spas, meditación y comida que nutre. Regresas más ligero de lo que saliste."],
+    "nomada-gastronomico": ["Nómada gastronómico", "Viajas con el estómago. Mercados locales, clases de cocina y street food legendario: cada plato cuenta la historia de un lugar."],
+    "fotografo-viajero": ["Fotógrafo viajero", "El mundo es tu estudio. Persigues la luz dorada y la hora azul; tu maleta pesa más por los lentes que por la ropa."],
+    "explorador-estelar": ["Explorador estelar", "La noche es tu momento. Buscas cielos oscuros y desiertos donde la Vía Láctea se ve a simple vista."]
+  },
+  d: {
+    cancun: ["Cancún, México", "Aguas turquesas y vida nocturna"], maldivas: ["Maldivas", "Bungalows sobre el agua"], borabora: ["Bora Bora", "Laguna azul y monte Otemanu"],
+    patagonia: ["Patagonia, Chile y Argentina", "Torres del Paine y glaciares"], dolomitas: ["Dolomitas, Italia", "Picos rosados al atardecer"],
+    tokio: ["Tokio, Japón", "Neón, sushi y tradición"], paris: ["París, Francia", "Arte, moda y croissants"], costarica: ["Costa Rica", "Biodiversidad y pura vida"],
+    amazonas: ["Amazonas, Brasil", "El pulmón del mundo"], sahara: ["Sahara, Marruecos", "Dunas y campamentos"],
+    atacama: ["Atacama, Chile", "Los cielos más limpios"], bali: ["Bali, Indonesia", "Templos, arrozales y playas"]
+  },
+  z: {
+    na: "cerca de |Norteamérica", canada: "cerca de |Canadá y Alaska", groen: "cerca de |Groenlandia", caribe: "cerca de |Caribe y Centroamérica",
+    amazonia: "cerca de |Amazonía", andes: "cerca de |Andes y Patagonia", europa: "cerca de |Europa", escand: "cerca de |Escandinavia e Islandia",
+    nafrica: "cerca de |norte de África", subsah: "cerca de |África subsahariana", safrica: "cerca de |sur de África", oriente: "cerca de |Oriente Medio",
+    siberia: "cerca de |Siberia", asiac: "cerca de |Asia Central y China", india: "cerca de |India", sudeste: "cerca de |Sudeste Asiático",
+    japon: "cerca de |Japón y Corea", indonesia: "cerca de |Indonesia y Filipinas", australia: "cerca de |Australia", nz: "cerca de |Nueva Zelanda",
+    pacifico: "cerca de |Pacífico", atlantico: "cerca de |Atlántico", indico: "cerca de |océano Índico"
+  }
+},
+
+en: {
+  title: "GOAD · Discover your travel style", lang: "Language", skip: "Skip", login: "Log in", progress: "Quiz progress",
+  intro: { t: "What kind of traveler are you?", s: "Answer 5 quick questions and discover your traveler profile, with destinations that fit you. The last one is the most fun: you'll drop your next adventure on the map.", b: "Start my quest" },
+  count: "Question {n} of 5",
+  q1: { t: "What's your ideal kind of trip?", s: "Pick the essence of your next adventure. Just one." },
+  q2: { t: "What climate makes you feel alive?", s: "Think about how you want the air to feel on your skin." },
+  q3: { t: "Which activity defines you?", s: "The one that makes you lose track of time." },
+  budget: { t: "How much do you want to invest in your trip?", s: "Slide to choose your weekly range per person. Includes lodging, food and activities.", per: "per week", aria: "Weekly budget in US dollars" },
+  tier: ["Budget", "Moderate", "Comfort", "Luxury"],
+  map: { t: "Spin the world map and put your finger where you want your next adventure to be", s: "Drag the map to spin it and tap the place that calls to you. You can move your mark as many times as you like.",
+    aria: "Spinning world map. Use the arrow keys to rotate.", aria3d: "3D globe. Drag to spin it and tap to mark.",
+    spinL: "◀ Spin", spinLa: "Spin left", spinR: "Spin ▶", spinRa: "Spin right",
+    empty: "Tap the map to leave your mark", set: "Your next adventure: {z}", clear: "Remove mark", flat: "View flat map", globe: "View 3D globe" },
+  nav: { prev: "Back", next: "Next", profile: "See my profile", pick: "Choose an option to continue" },
+  res: { h: "Your result", profile: "Your traveler profile", dests: "Your ideal destinations", destsSub: "Chosen based on your profile and the spot you marked.",
+    summary: "Your summary", summarySub: "What you chose at each step.", type: "Trip type", climate: "Climate", activity: "Activity", budget: "Budget",
+    perWeek: "{v} / week", pin: "Your mark on the map", plan: "Plan my trip", save: "Save profile", share: "Share", restart: "Retake the quiz" },
+  toast: { skip: "Connect “Skip” to your page in URLS.skip", login: "Connect “Log in” to your page in URLS.login", plan: "Connect “Plan trip” to your page in URLS.plan",
+    saved: "Profile saved on this device", saveErr: "Couldn't save the profile", copied: "Link copied", shareErr: "Couldn't share" },
+  share: { title: "My GOAD traveler profile", text: "I'm a {p} {i}. What about you?" },
+  o: {
+    playa: ["Beach & relaxation", "Sun, sea and total disconnection"], montana: ["Mountains & adventure", "Hiking, epic views and fresh air"],
+    ciudad: ["City & culture", "Museums, food and urban life"], selva: ["Jungle & nature", "Wildlife, waterfalls and biodiversity"],
+    desierto: ["Desert & stars", "Dunes, sunsets and endless skies"], islas: ["Islands & diving", "Crystal-clear waters and reefs"],
+    tropical: ["Tropical", "25–32 °C year-round, warm and humid"], mediterraneo: ["Mediterranean", "Mild winters and sunny summers"],
+    templado: ["Temperate", "Four seasons, 10–25 °C"], frio: ["Cold", "Snow and northern lights"], seco: ["Arid", "Hot dry days and cool nights"],
+    senderismo: ["Hiking & trekking", "Walking and discovering trails"], snorkel: ["Snorkeling & diving", "Reefs and marine life"],
+    cultura: ["Museums & history", "Art, architecture and heritage"], gastronomia: ["Local food", "Markets, classes and authentic flavors"],
+    fotografia: ["Travel photography", "Landscapes, streets and golden light"], deportes: ["Extreme sports", "Surf, climbing and rafting"],
+    wellness: ["Wellness & spa", "Yoga, meditation and rest"], "vida-nocturna": ["Nightlife", "Bars, live music and rooftops"],
+    roadtrip: ["Scenic road trip", "Panoramic routes and total freedom"], voluntariado: ["Volunteering", "Social projects and conservation"]
+  },
+  tag: { playa: "beach", islas: "islands", montana: "mountains", selva: "jungle", ciudad: "city", desierto: "desert" },
+  p: {
+    "explorador-natural": ["Nature explorer", "You're driven by curiosity for the wild. You look for places where nature makes the rules: jungles, remote mountains and deserts are your habitat."],
+    "amante-playa": ["Beach soul", "The sound of waves is your soundtrack. Crystal-clear water, white sand and orange sunsets. Your ideal trip includes snorkeling, coconuts and zero worries."],
+    "urbanita-cultural": ["Urban culture lover", "The city is your open-air museum: architecture that tells stories, markets to get lost in and great food on every corner."],
+    "aventurero-extremo": ["Extreme adventurer", "Adrenaline is your fuel. Climbing, rafting and technical trekking in landscapes that take your breath away."],
+    "viajero-bienestar": ["Wellness traveler", "Your trip is a retreat for the soul: yoga at sunrise, spas, meditation and food that nourishes. You come back lighter than you left."],
+    "nomada-gastronomico": ["Culinary nomad", "You travel with your stomach. Local markets, cooking classes and legendary street food: every dish tells the story of a place."],
+    "fotografo-viajero": ["Travel photographer", "The world is your studio. You chase golden light and the blue hour; your bag weighs more from lenses than from clothes."],
+    "explorador-estelar": ["Stargazing explorer", "Night is your time. You look for dark skies and deserts where the Milky Way is visible to the naked eye."]
+  },
+  d: {
+    cancun: ["Cancún, Mexico", "Turquoise waters and nightlife"], maldivas: ["Maldives", "Overwater bungalows"], borabora: ["Bora Bora", "Blue lagoon and Mount Otemanu"],
+    patagonia: ["Patagonia, Chile and Argentina", "Torres del Paine and glaciers"], dolomitas: ["Dolomites, Italy", "Pink peaks at sunset"],
+    tokio: ["Tokyo, Japan", "Neon, sushi and tradition"], paris: ["Paris, France", "Art, fashion and croissants"], costarica: ["Costa Rica", "Biodiversity and pura vida"],
+    amazonas: ["Amazon, Brazil", "The lungs of the world"], sahara: ["Sahara, Morocco", "Dunes and desert camps"],
+    atacama: ["Atacama, Chile", "The clearest skies"], bali: ["Bali, Indonesia", "Temples, rice terraces and beaches"]
+  },
+  z: {
+    na: "near |North America", canada: "near |Canada and Alaska", groen: "near |Greenland", caribe: "near |the Caribbean and Central America",
+    amazonia: "near |the Amazon", andes: "near |the Andes and Patagonia", europa: "near |Europe", escand: "near |Scandinavia and Iceland",
+    nafrica: "near |North Africa", subsah: "near |Sub-Saharan Africa", safrica: "near |Southern Africa", oriente: "near |the Middle East",
+    siberia: "near |Siberia", asiac: "near |Central Asia and China", india: "near |India", sudeste: "near |Southeast Asia",
+    japon: "near |Japan and Korea", indonesia: "near |Indonesia and the Philippines", australia: "near |Australia", nz: "near |New Zealand",
+    pacifico: "near |the Pacific", atlantico: "near |the Atlantic", indico: "near |the Indian Ocean"
+  }
+},
+
+pt: {
+  title: "GOAD · Descubra o seu estilo de viagem", lang: "Idioma", skip: "Pular", login: "Entrar", progress: "Progresso do questionário",
+  intro: { t: "Que tipo de viajante você é?", s: "Responda a 5 perguntas rápidas e descubra o seu perfil de viajante, com destinos que combinam com você. A última é a mais divertida: você vai marcar a sua próxima aventura no mapa.", b: "Começar a minha quest" },
+  count: "Pergunta {n} de 5",
+  q1: { t: "Qual é o seu tipo de viagem ideal?", s: "Escolha a essência da sua próxima aventura. Só uma." },
+  q2: { t: "Qual clima faz você se sentir vivo?", s: "Pense em como você quer sentir o ar na pele." },
+  q3: { t: "Qual atividade define você?", s: "Aquela que faz você perder a noção do tempo." },
+  budget: { t: "Quanto você quer investir na sua viagem?", s: "Deslize para escolher a sua faixa semanal por pessoa. Inclui hospedagem, comida e atividades.", per: "por semana", aria: "Orçamento semanal em dólares" },
+  tier: ["Econômico", "Moderado", "Conforto", "Luxo"],
+  map: { t: "Gire o mapa-múndi e coloque o dedo onde você quer que seja a sua próxima aventura", s: "Arraste o mapa para girá-lo e toque no lugar que chama você. Você pode mover a sua marca quantas vezes quiser.",
+    aria: "Mapa-múndi giratório. Use as setas para girar.", aria3d: "Globo 3D. Arraste para girar e toque para marcar.",
+    spinL: "◀ Girar", spinLa: "Girar para a esquerda", spinR: "Girar ▶", spinRa: "Girar para a direita",
+    empty: "Toque no mapa para deixar a sua marca", set: "Sua próxima aventura: {z}", clear: "Remover marca", flat: "Ver mapa plano", globe: "Ver globo 3D" },
+  nav: { prev: "Voltar", next: "Próxima", profile: "Ver o meu perfil", pick: "Escolha uma opção para continuar" },
+  res: { h: "O seu resultado", profile: "O seu perfil de viajante", dests: "Os seus destinos ideais", destsSub: "Escolhidos de acordo com o seu perfil e o lugar que você marcou.",
+    summary: "O seu resumo", summarySub: "O que você escolheu em cada etapa.", type: "Tipo de viagem", climate: "Clima", activity: "Atividade", budget: "Orçamento",
+    perWeek: "{v} / semana", pin: "A sua marca no mapa", plan: "Planejar a minha viagem", save: "Salvar perfil", share: "Compartilhar", restart: "Refazer o questionário" },
+  toast: { skip: "Conecte “Pular” à sua página em URLS.skip", login: "Conecte “Entrar” à sua página em URLS.login", plan: "Conecte “Planejar viagem” à sua página em URLS.plan",
+    saved: "Perfil salvo neste dispositivo", saveErr: "Não foi possível salvar o perfil", copied: "Link copiado", shareErr: "Não foi possível compartilhar" },
+  share: { title: "O meu perfil de viajante GOAD", text: "Eu sou {p} {i}. E você?" },
+  o: {
+    playa: ["Praia e relax", "Sol, mar e desconexão total"], montana: ["Montanha e aventura", "Trilhas, vistas épicas e ar puro"],
+    ciudad: ["Cidade e cultura", "Museus, gastronomia e vida urbana"], selva: ["Selva e natureza", "Vida selvagem, cachoeiras e biodiversidade"],
+    desierto: ["Deserto e estrelas", "Dunas, pores do sol e céus infinitos"], islas: ["Ilhas e mergulho", "Águas cristalinas e recifes"],
+    tropical: ["Tropical", "25–32 °C o ano todo, quente e úmido"], mediterraneo: ["Mediterrâneo", "Invernos suaves e verões ensolarados"],
+    templado: ["Temperado", "Quatro estações, 10–25 °C"], frio: ["Frio", "Neve e auroras boreais"], seco: ["Árido", "Dias de calor seco e noites frescas"],
+    senderismo: ["Caminhadas e trekking", "Caminhar e descobrir trilhas"], snorkel: ["Snorkel e mergulho", "Recifes e vida marinha"],
+    cultura: ["Museus e história", "Arte, arquitetura e patrimônio"], gastronomia: ["Gastronomia local", "Mercados, aulas e sabores autênticos"],
+    fotografia: ["Fotografia de viagem", "Paisagens, ruas e luz dourada"], deportes: ["Esportes radicais", "Surfe, escalada e rafting"],
+    wellness: ["Bem-estar e spa", "Yoga, meditação e descanso"], "vida-nocturna": ["Vida noturna", "Bares, música ao vivo e rooftops"],
+    roadtrip: ["Road trip panorâmico", "Rotas panorâmicas e liberdade total"], voluntariado: ["Voluntariado", "Projetos sociais e conservação"]
+  },
+  tag: { playa: "praia", islas: "ilhas", montana: "montanha", selva: "selva", ciudad: "cidade", desierto: "deserto" },
+  p: {
+    "explorador-natural": ["Explorador da natureza", "A curiosidade pelo selvagem move você. Você busca lugares onde a natureza dita as regras: selvas, montanhas remotas e desertos são o seu habitat."],
+    "amante-playa": ["Alma de praia", "O som das ondas é a sua trilha sonora. Águas cristalinas, areia branca e pores do sol alaranjados. A sua viagem ideal inclui snorkel, coco e zero preocupações."],
+    "urbanita-cultural": ["Urbano cultural", "A cidade é o seu museu a céu aberto: arquitetura que conta histórias, mercados para se perder e boa mesa em cada esquina."],
+    "aventurero-extremo": ["Aventureiro radical", "A adrenalina é o seu combustível. Escalada, rafting e trekking técnico em paisagens de tirar o fôlego."],
+    "viajero-bienestar": ["Viajante bem-estar", "A sua viagem é um retiro para a alma: yoga ao amanhecer, spas, meditação e comida que nutre. Você volta mais leve do que partiu."],
+    "nomada-gastronomico": ["Nômade gastronômico", "Você viaja com o estômago. Mercados locais, aulas de culinária e street food lendária: cada prato conta a história de um lugar."],
+    "fotografo-viajero": ["Fotógrafo viajante", "O mundo é o seu estúdio. Você persegue a luz dourada e a hora azul; a sua mala pesa mais pelas lentes do que pelas roupas."],
+    "explorador-estelar": ["Explorador estelar", "A noite é o seu momento. Você busca céus escuros e desertos onde a Via Láctea é visível a olho nu."]
+  },
+  d: {
+    cancun: ["Cancún, México", "Águas turquesas e vida noturna"], maldivas: ["Maldivas", "Bangalôs sobre a água"], borabora: ["Bora Bora", "Lagoa azul e monte Otemanu"],
+    patagonia: ["Patagônia, Chile e Argentina", "Torres del Paine e geleiras"], dolomitas: ["Dolomitas, Itália", "Picos rosados ao entardecer"],
+    tokio: ["Tóquio, Japão", "Neon, sushi e tradição"], paris: ["Paris, França", "Arte, moda e croissants"], costarica: ["Costa Rica", "Biodiversidade e pura vida"],
+    amazonas: ["Amazônia, Brasil", "O pulmão do mundo"], sahara: ["Saara, Marrocos", "Dunas e acampamentos"],
+    atacama: ["Atacama, Chile", "Os céus mais limpos"], bali: ["Bali, Indonésia", "Templos, arrozais e praias"]
+  },
+  z: {
+    na: "perto da |América do Norte", canada: "perto do |Canadá e do Alasca", groen: "perto da |Groenlândia", caribe: "perto do |Caribe e da América Central",
+    amazonia: "perto da |Amazônia", andes: "perto dos |Andes e da Patagônia", europa: "perto da |Europa", escand: "perto da |Escandinávia e da Islândia",
+    nafrica: "perto do |norte da África", subsah: "perto da |África Subsaariana", safrica: "perto do |sul da África", oriente: "perto do |Oriente Médio",
+    siberia: "perto da |Sibéria", asiac: "perto da |Ásia Central e da China", india: "perto da |Índia", sudeste: "perto do |Sudeste Asiático",
+    japon: "perto do |Japão e da Coreia", indonesia: "perto da |Indonésia e das Filipinas", australia: "perto da |Austrália", nz: "perto da |Nova Zelândia",
+    pacifico: "perto do |Pacífico", atlantico: "perto do |Atlântico", indico: "perto do |oceano Índico"
+  }
+},
+
+fr: {
+  title: "GOAD · Découvre ton style de voyage", lang: "Langue", skip: "Passer", login: "Se connecter", progress: "Progression du questionnaire",
+  intro: { t: "Quel type de voyageur es-tu ?", s: "Réponds à 5 questions rapides et découvre ton profil de voyageur, avec des destinations faites pour toi. La dernière est la plus amusante : tu vas placer ta prochaine aventure sur la carte.", b: "Commencer ma quête" },
+  count: "Question {n} sur 5",
+  q1: { t: "Quel est ton type de voyage idéal ?", s: "Choisis l’essence de ta prochaine aventure. Une seule." },
+  q2: { t: "Quel climat te fait te sentir vivant ?", s: "Pense à ce que tu veux ressentir sur ta peau." },
+  q3: { t: "Quelle activité te définit ?", s: "Celle qui te fait perdre la notion du temps." },
+  budget: { t: "Combien veux-tu investir dans ton voyage ?", s: "Fais glisser pour choisir ta fourchette hebdomadaire par personne. Hébergement, repas et activités inclus.", per: "par semaine", aria: "Budget hebdomadaire en dollars" },
+  tier: ["Économique", "Modéré", "Confort", "Luxe"],
+  map: { t: "Fais tourner le planisphère et pose le doigt là où tu veux vivre ta prochaine aventure", s: "Fais glisser la carte pour la faire tourner et touche l’endroit qui t’appelle. Tu peux déplacer ton repère autant de fois que tu veux.",
+    aria: "Planisphère rotatif. Utilise les flèches pour tourner.", aria3d: "Globe 3D. Fais glisser pour le tourner et touche pour marquer.",
+    spinL: "◀ Tourner", spinLa: "Tourner vers la gauche", spinR: "Tourner ▶", spinRa: "Tourner vers la droite",
+    empty: "Touche la carte pour laisser ton repère", set: "Ta prochaine aventure : {z}", clear: "Retirer le repère", flat: "Voir la carte plate", globe: "Voir le globe 3D" },
+  nav: { prev: "Retour", next: "Suivant", profile: "Voir mon profil", pick: "Choisis une option pour continuer" },
+  res: { h: "Ton résultat", profile: "Ton profil de voyageur", dests: "Tes destinations idéales", destsSub: "Choisies selon ton profil et l’endroit que tu as marqué.",
+    summary: "Ton résumé", summarySub: "Ce que tu as choisi à chaque étape.", type: "Type de voyage", climate: "Climat", activity: "Activité", budget: "Budget",
+    perWeek: "{v} / semaine", pin: "Ton repère sur la carte", plan: "Planifier mon voyage", save: "Enregistrer le profil", share: "Partager", restart: "Refaire le questionnaire" },
+  toast: { skip: "Relie « Passer » à ta page dans URLS.skip", login: "Relie « Se connecter » à ta page dans URLS.login", plan: "Relie « Planifier le voyage » à ta page dans URLS.plan",
+    saved: "Profil enregistré sur cet appareil", saveErr: "Impossible d’enregistrer le profil", copied: "Lien copié", shareErr: "Impossible de partager" },
+  share: { title: "Mon profil de voyageur GOAD", text: "Je suis {p} {i}. Et toi ?" },
+  o: {
+    playa: ["Plage et détente", "Soleil, mer et déconnexion totale"], montana: ["Montagne et aventure", "Randonnée, vues épiques et air pur"],
+    ciudad: ["Ville et culture", "Musées, gastronomie et vie urbaine"], selva: ["Jungle et nature", "Faune sauvage, cascades et biodiversité"],
+    desierto: ["Désert et étoiles", "Dunes, couchers de soleil et ciels infinis"], islas: ["Îles et plongée", "Eaux cristallines et récifs"],
+    tropical: ["Tropical", "25-32 °C toute l’année, chaud et humide"], mediterraneo: ["Méditerranéen", "Hivers doux et étés ensoleillés"],
+    templado: ["Tempéré", "Quatre saisons, 10-25 °C"], frio: ["Froid", "Neige et aurores boréales"], seco: ["Aride", "Journées de chaleur sèche et nuits fraîches"],
+    senderismo: ["Randonnée et trekking", "Marcher et découvrir des sentiers"], snorkel: ["Snorkeling et plongée", "Récifs et vie marine"],
+    cultura: ["Musées et histoire", "Art, architecture et patrimoine"], gastronomia: ["Gastronomie locale", "Marchés, cours et saveurs authentiques"],
+    fotografia: ["Photographie de voyage", "Paysages, rues et lumière dorée"], deportes: ["Sports extrêmes", "Surf, escalade et rafting"],
+    wellness: ["Bien-être et spa", "Yoga, méditation et repos"], "vida-nocturna": ["Vie nocturne", "Bars, musique live et rooftops"],
+    roadtrip: ["Road trip panoramique", "Routes panoramiques et liberté totale"], voluntariado: ["Bénévolat", "Projets sociaux et conservation"]
+  },
+  tag: { playa: "plage", islas: "îles", montana: "montagne", selva: "jungle", ciudad: "ville", desierto: "désert" },
+  p: {
+    "explorador-natural": ["Explorateur de la nature", "La curiosité pour le sauvage te guide. Tu cherches des lieux où la nature fait la loi : jungles, montagnes reculées et déserts sont ton habitat."],
+    "amante-playa": ["Âme de plage", "Le bruit des vagues est ta bande-son. Eaux cristallines, sable blanc et couchers de soleil orangés. Ton voyage idéal inclut snorkeling, noix de coco et zéro souci."],
+    "urbanita-cultural": ["Citadin culturel", "La ville est ton musée à ciel ouvert : une architecture qui raconte des histoires, des marchés où se perdre et une bonne table à chaque coin de rue."],
+    "aventurero-extremo": ["Aventurier extrême", "L’adrénaline est ton carburant. Escalade, rafting et trekking technique dans des paysages à couper le souffle."],
+    "viajero-bienestar": ["Voyageur bien-être", "Ton voyage est une retraite pour l’âme : yoga au lever du soleil, spas, méditation et cuisine qui nourrit. Tu reviens plus léger qu’en partant."],
+    "nomada-gastronomico": ["Nomade gastronomique", "Tu voyages avec ton estomac. Marchés locaux, cours de cuisine et street food légendaire : chaque plat raconte l’histoire d’un lieu."],
+    "fotografo-viajero": ["Photographe voyageur", "Le monde est ton studio. Tu poursuis la lumière dorée et l’heure bleue ; ta valise pèse plus à cause des objectifs que des vêtements."],
+    "explorador-estelar": ["Explorateur stellaire", "La nuit est ton moment. Tu cherches des ciels sombres et des déserts où la Voie lactée se voit à l’œil nu."]
+  },
+  d: {
+    cancun: ["Cancún, Mexique", "Eaux turquoise et vie nocturne"], maldivas: ["Maldives", "Bungalows sur l’eau"], borabora: ["Bora Bora", "Lagon bleu et mont Otemanu"],
+    patagonia: ["Patagonie, Chili et Argentine", "Torres del Paine et glaciers"], dolomitas: ["Dolomites, Italie", "Sommets rosés au coucher du soleil"],
+    tokio: ["Tokyo, Japon", "Néons, sushi et tradition"], paris: ["Paris, France", "Art, mode et croissants"], costarica: ["Costa Rica", "Biodiversité et pura vida"],
+    amazonas: ["Amazonie, Brésil", "Le poumon du monde"], sahara: ["Sahara, Maroc", "Dunes et campements"],
+    atacama: ["Atacama, Chili", "Les ciels les plus limpides"], bali: ["Bali, Indonésie", "Temples, rizières et plages"]
+  },
+  z: {
+    na: "près de l’|Amérique du Nord", canada: "près du |Canada et de l’Alaska", groen: "près du |Groenland", caribe: "près des |Caraïbes et de l’Amérique centrale",
+    amazonia: "près de l’|Amazonie", andes: "près des |Andes et de la Patagonie", europa: "près de l’|Europe", escand: "près de la |Scandinavie et de l’Islande",
+    nafrica: "près de l’|Afrique du Nord", subsah: "près de l’|Afrique subsaharienne", safrica: "près de l’|Afrique australe", oriente: "près du |Moyen-Orient",
+    siberia: "près de la |Sibérie", asiac: "près de l’|Asie centrale et de la Chine", india: "près de l’|Inde", sudeste: "près de l’|Asie du Sud-Est",
+    japon: "près du |Japon et de la Corée", indonesia: "près de l’|Indonésie et des Philippines", australia: "près de l’|Australie", nz: "près de la |Nouvelle-Zélande",
+    pacifico: "près du |Pacifique", atlantico: "près de l’|Atlantique", indico: "près de l’|océan Indien"
+  }
+}
+};
+
+/* ===== Motor de idiomas ===== */
+let LANG = 'es';
+const pick = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
+function t(path, vars) {
+  let s = pick(DICT[LANG], path);
+  if (s == null) s = pick(DICT.es, path);
+  if (s == null) return path;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+function detectLang() {
+  try { const s = localStorage.getItem('goad-lang'); if (s && DICT[s]) return s; } catch {}
+  for (const l of (navigator.languages || [navigator.language || 'es'])) {
+    const c = String(l).slice(0, 2).toLowerCase();
+    if (DICT[c]) return c;
+  }
+  return 'es';
+}
+
+/* ===== Datos (neutros: el texto vive en DICT) ===== */
+const RATIO = 1.697;
+const Q = {
+  1: [['playa', '🏖️'], ['montana', '🏔️'], ['ciudad', '🏙️'], ['selva', '🌿'], ['desierto', '🏜️'], ['islas', '🐠']],
+  2: [['tropical', '☀️'], ['mediterraneo', '🌊'], ['templado', '🍂'], ['frio', '❄️'], ['seco', '🌵']],
+  3: [['senderismo', '🥾'], ['snorkel', '🤿'], ['cultura', '🏛️'], ['gastronomia', '🍜'], ['fotografia', '📸'], ['deportes', '🪂'], ['wellness', '🧘'], ['vida-nocturna', '🎶'], ['roadtrip', '🚙'], ['voluntariado', '🤝']]
+};
+const TIERS = [['tier.0', '$300 - $800', 800, 500], ['tier.1', '$800 - $2,000', 2000, 1400], ['tier.2', '$2,000 - $5,000', 5000, 3500], ['tier.3', '$5,000+', Infinity, 6000]];
+
+const PROFILES = {
+  'explorador-natural': ['🌿', ['selva', 'montana', 'desierto']],
+  'amante-playa': ['🏖️', ['playa', 'islas']],
+  'urbanita-cultural': ['🏙️', ['ciudad']],
+  'aventurero-extremo': ['🧗', ['montana', 'selva', 'playa']],
+  'viajero-bienestar': ['🧘', ['playa', 'montana', 'ciudad']],
+  'nomada-gastronomico': ['🍽️', ['ciudad', 'playa', 'selva']],
+  'fotografo-viajero': ['📸', ['montana', 'desierto', 'selva', 'ciudad']],
+  'explorador-estelar': ['✨', ['desierto', 'montana']]
+};
+const u = id => `https://images.unsplash.com/photo-${id}?w=400&h=300&fit=crop`;
+const DESTS = [
+  ['cancun', 'playa', '1515955656352-a1fa3ffcd111'], ['maldivas', 'playa', '1514282401047-d79a71a990ee'], ['borabora', 'islas', '1506929562872-bb421503ef21'],
+  ['patagonia', 'montana', '1494806396842-5d7698c69da4'], ['dolomitas', 'montana', '1520639888713-864e41d52b5d'], ['tokio', 'ciudad', '1540959733332-eab4deabeeaf'],
+  ['paris', 'ciudad', '1502602898657-3e91760cbb34'], ['costarica', 'selva', '1530455288339-50489bd08999'], ['amazonas', 'selva', '1441974231531-c6227db76b6e'],
+  ['sahara', 'desierto', '1497935586351-b67a41d0513c'], ['atacama', 'desierto', '1580050962618-35b1c9e72c3d'], ['bali', 'islas', '1537996194471-e657df975ab4']
+].map(([id, type, img]) => ({ id, type, img: u(img) }));
+
+/* Zonas del mapa (aprox.): id, tipo, longitud, latitud */
+const ZONES = [
+  ['na', 'ciudad', -100, 40], ['canada', 'montana', -110, 62], ['groen', 'montana', -40, 72],
+  ['caribe', 'playa', -80, 15], ['amazonia', 'selva', -60, -5], ['andes', 'montana', -70, -35],
+  ['europa', 'ciudad', 12, 48], ['escand', 'montana', 15, 66], ['nafrica', 'desierto', 10, 27],
+  ['subsah', 'selva', 20, 0], ['safrica', 'desierto', 24, -26], ['oriente', 'desierto', 45, 28],
+  ['siberia', 'montana', 90, 62], ['asiac', 'montana', 95, 38], ['india', 'selva', 78, 22],
+  ['sudeste', 'islas', 108, 10], ['japon', 'ciudad', 135, 37], ['indonesia', 'islas', 122, 0],
+  ['australia', 'desierto', 134, -25], ['nz', 'islas', 173, -41], ['pacifico', 'islas', -140, -10],
+  ['atlantico', 'playa', -30, 20], ['indico', 'islas', 75, -20]
+];
+
+/* ===== Estado y utilidades ===== */
+const state = { step: 0, a: { 1: null, 2: null, 3: null, 4: 1500 }, pin: null };
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const fmt = n => '$' + n.toLocaleString('en-US');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function toast(msg, type = '') {
+  const el = Object.assign(document.createElement('div'), { className: 'toast ' + type, textContent: msg });
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function openUrl(key, msg) { URLS[key] ? (location.href = URLS[key]) : toast(msg); }
+
+/* ===== Textos estáticos del HTML (data-i18n) ===== */
+function applyStatic() {
+  $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $$('[data-i18n-attr]').forEach(el => el.dataset.i18nAttr.split(';').forEach(pair => {
+    const [attr, key] = pair.split(':');
+    el.setAttribute(attr, t(key));
+  }));
+}
+
+/* ===== Preguntas 1 a 3 (se reconstruyen al cambiar de idioma) ===== */
+function buildQuestions() {
+  Object.entries(Q).forEach(([n, opts]) => {
+    let s = $(`.step[data-step="${n}"]`);
+    if (!s) {
+      s = document.createElement('section');
+      s.className = 'step'; s.dataset.step = n; s.hidden = state.step !== +n;
+      $(`[data-step="4"]`).before(s);
+    }
+    const title = t(`q${n}.t`);
+    s.innerHTML = `<h2 tabindex="-1">${title}</h2><p class="sub">${t(`q${n}.s`)}</p><div class="options" role="group" aria-label="${title}">${
+      opts.map(([id, emoji]) => `<button class="option" data-q="${n}" data-v="${id}" aria-pressed="${state.a[n] === id}"><span class="emoji" aria-hidden="true">${emoji}</span><b>${t(`o.${id}.0`)}</b><small>${t(`o.${id}.1`)}</small></button>`).join('')}</div>`;
+  });
+}
+function buildTiers() {
+  $('#tiers').innerHTML = TIERS.map(x => `<button class="tier" data-v="${x[3]}"><b>${t(x[0])}</b><small>${x[1]}</small></button>`).join('');
+}
+
+function choose(btn) {
+  const n = +btn.dataset.q;
+  $$(`[data-q="${n}"]`).forEach(b => b.setAttribute('aria-pressed', b === btn));
+  state.a[n] = btn.dataset.v;
+  refreshNav();
+}
+
+/* ===== Presupuesto ===== */
+function setBudget(v) {
+  v = Math.min(6000, Math.max(300, +v));
+  state.a[4] = v;
+  const r = $('#budget');
+  r.value = v;
+  r.style.setProperty('--p', ((v - 300) / 5700 * 100) + '%');
+  $('#bval').textContent = fmt(v) + (v >= 6000 ? '+' : '');
+  const i = TIERS.findIndex(x => v <= x[2]);
+  $$('.tier').forEach((b, k) => b.classList.toggle('on', k === i));
+}
+
+/* ===== Mapamundi giratorio ===== */
+const globe = $('#globe'), strip = $('#strip'), pins = $$('.pin', strip);
+const G = { off: 0, vel: 0, tile: 0, drag: null, auto: !matchMedia('(prefers-reduced-motion:reduce)').matches, raf: 0, last: 0 };
+
+function layout() {
+  if (!globe.clientHeight) return;   // oculto: no calcular (evitaba el NaN)
+  G.tile = globe.clientHeight * RATIO;
+  strip.style.width = G.tile * 3 + 'px';
+  strip.style.backgroundSize = G.tile + 'px 100%';
+  placePins(); draw();
+}
+function draw() {
+  if (!G.tile) return;
+  G.off = ((G.off % G.tile) + G.tile) % G.tile;
+  strip.style.transform = `translateX(${G.off - G.tile}px)`;
+}
+function placePins() {
+  pin3D();
+  pins.forEach((p, i) => {
+    p.hidden = !state.pin;
+    if (state.pin) { p.style.left = (state.pin.u + i) * G.tile + 'px'; p.style.top = state.pin.v * 100 + '%'; }
+  });
+}
+function loop(now) {
+  const dt = Math.min(now - G.last, 50) / 1000; G.last = now;
+  if (state.mode === '3d' && T.ready) {
+    if (!T.drag) {
+      if (Math.abs(T.vy) > .02) { T.g.rotation.y += T.vy * dt; T.vy *= Math.pow(.05, dt); }
+      else if (G.auto) T.g.rotation.y += .15 * dt;
+    }
+    T.r.render(T.s, T.c);
+    G.raf = requestAnimationFrame(loop);
+    return;
+  }
+  if (!G.drag) {
+    if (Math.abs(G.vel) > 8) { G.off += G.vel * dt; G.vel *= Math.pow(.05, dt); }
+    else if (G.auto) G.off += 14 * dt;
+  }
+  draw();
+  G.raf = requestAnimationFrame(loop);
+}
+function nearestZone(p) {
+  const lon = -170 + p.u * 350, lat = 83 - p.v * 140;
+  return ZONES.reduce((best, z) => {
+    const d = Math.hypot((lon - z[2]) * Math.cos(lat * Math.PI / 180), lat - z[3]);
+    return d < best.d ? { z, d } : best;
+  }, { d: Infinity }).z;
+}
+/* Frase de la zona: «cerca de |Europa» -> { pre, name } */
+function zoneParts(z) { const [pre, name] = t('z.' + z[0]).split('|'); return { pre, name }; }
+function updateZone() {
+  const el = $('#zone');
+  if (!state.pin) { el.textContent = t('map.empty'); return; }
+  const { pre, name } = zoneParts(nearestZone(state.pin));
+  el.innerHTML = t('map.set', { z: `${pre}<b>${name}</b>` });
+}
+function dropPin(e) {
+  const r = globe.getBoundingClientRect();
+  setPin(((((e.clientX - r.left) - G.off) / G.tile) % 1 + 1) % 1, Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+}
+function setPin(u, v) {
+  state.pin = { u, v };
+  placePins();
+  pins.forEach(p => { p.classList.remove('drop'); void p.offsetWidth; p.classList.add('drop'); });
+  updateZone();
+  $('#clear').hidden = false;
+  refreshNav();
+}
+globe.addEventListener('pointerdown', e => {
+  globe.setPointerCapture(e.pointerId);
+  G.drag = { x: e.clientX, moved: 0, t: e.timeStamp }; G.vel = 0; G.auto = false;
+  globe.classList.add('grabbing');
+});
+globe.addEventListener('pointermove', e => {
+  if (!G.drag) return;
+  const dx = e.clientX - G.drag.x, dt = Math.max((e.timeStamp - G.drag.t) / 1000, .016);
+  G.off += dx; G.drag.moved += Math.abs(dx); G.drag.x = e.clientX; G.drag.t = e.timeStamp;
+  G.vel = Math.max(-1500, Math.min(1500, dx / dt));
+});
+globe.addEventListener('pointerup', e => {
+  const moved = G.drag && G.drag.moved;
+  G.drag = null; globe.classList.remove('grabbing');
+  if (moved < 6) dropPin(e);
+});
+globe.addEventListener('pointercancel', () => { G.drag = null; globe.classList.remove('grabbing'); });
+globe.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') G.vel = 500;
+  if (e.key === 'ArrowRight') G.vel = -500;
+  G.auto = false;
+});
+new ResizeObserver(layout).observe(globe);
+
+/* ===== Globo 3D (usa tu mapa como textura) ===== */
+const T = { ready: false, vy: 0, drag: null };
+const ll2v = (lon, lat) => {
+  const phi = (lon + 180) / 360 * 2 * Math.PI, la = lat * Math.PI / 180;
+  return new THREE.Vector3(-Math.cos(phi) * Math.cos(la), Math.sin(la), Math.sin(phi) * Math.cos(la));
+};
+function init3D() {
+  if (T.ready) return true;
+  if (!window.THREE) return false;
+  try {
+    const el = $('#globe3d');
+    T.r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    T.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    el.append(T.r.domElement);
+    T.s = new THREE.Scene();
+    T.c = new THREE.PerspectiveCamera(35, 1, .1, 50); T.c.position.z = 3.7;
+    T.s.add(new THREE.AmbientLight(0xffffff, .9));
+    const dl = new THREE.DirectionalLight(0xffffff, .45); dl.position.set(3, 2, 4); T.s.add(dl);
+
+    // Textura: tu mapa colocado sobre una esfera (lon -170..180, lat 83..-57)
+    const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#F4F6F3'; cx.fillRect(0, 0, 2048, 1024);
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 8;
+    const img = new Image();
+    img.onload = () => { cx.drawImage(img, 2048 * 10 / 360, 1024 * 7 / 180, 2048 * 350 / 360, 1024 * 140 / 180); tex.needsUpdate = true; };
+    img.src = getComputedStyle(strip).backgroundImage.slice(5, -2);
+
+    T.g = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.MeshLambertMaterial({ map: tex }));
+    T.g.rotation.set(.35, -1.6, 0); T.s.add(T.g);
+
+    // Marca 3D: tallo + cabeza
+    const mat = new THREE.MeshBasicMaterial({ color: 0xB45F14 });
+    T.pin = new THREE.Group();
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .08), mat); stem.position.y = .04;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 12), mat); head.position.y = .095;
+    T.pin.add(stem, head); T.pin.visible = false; T.g.add(T.pin);
+
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); T.drag = { x: e.clientX, y: e.clientY, m: 0 }; T.vy = 0; G.auto = false; });
+    el.addEventListener('pointermove', e => {
+      const d = T.drag; if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      d.x = e.clientX; d.y = e.clientY; d.m += Math.abs(dx) + Math.abs(dy);
+      T.g.rotation.y += dx * .0065;
+      T.g.rotation.x = Math.max(-1.2, Math.min(1.2, T.g.rotation.x + dy * .0065));
+      T.vy = Math.max(-6, Math.min(6, dx * .39));
+    });
+    el.addEventListener('pointerup', e => { const m = T.drag && T.drag.m; T.drag = null; if (m < 6) pick3D(e); });
+    el.addEventListener('pointercancel', () => { T.drag = null; });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') T.vy = 2; if (e.key === 'ArrowRight') T.vy = -2; G.auto = false;
+    });
+    new ResizeObserver(resize3D).observe(el);
+    T.ready = true; resize3D(); pin3D();
+    return true;
+  } catch { return false; }    // sin WebGL: se queda el mapa plano
+}
+function resize3D() {
+  const el = $('#globe3d'), w = el.clientWidth, h = el.clientHeight;
+  if (!T.ready || !w || !h) return;
+  T.r.setSize(w, h); T.c.aspect = w / h; T.c.updateProjectionMatrix();
+}
+function pick3D(e) {
+  const r = T.r.domElement.getBoundingClientRect(), rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), T.c);
+  const hit = rc.intersectObject(T.g)[0];
+  if (!hit) return;
+  const p = T.g.worldToLocal(hit.point.clone()).normalize();
+  const lat = Math.asin(p.y) * 180 / Math.PI;
+  let phi = Math.atan2(p.z, -p.x); if (phi < 0) phi += 2 * Math.PI;
+  const lon = phi / (2 * Math.PI) * 360 - 180, c = x => Math.min(1, Math.max(0, x));
+  setPin(c((lon + 170) / 350), c((83 - lat) / 140));
+}
+function pin3D() {
+  if (!T.ready) return;
+  T.pin.visible = !!state.pin;
+  if (!state.pin) return;
+  const n = ll2v(-170 + state.pin.u * 350, 83 - state.pin.v * 140);
+  T.pin.position.copy(n);
+  T.pin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+}
+function updateModeLabel() {
+  $('#mode').textContent = state.mode === '3d' ? t('map.flat') : t('map.globe');
+  $('#mode').hidden = !window.THREE;
+}
+function setMode(m) {
+  m = m || (window.THREE ? '3d' : 'flat');
+  $('#globe3d').hidden = m !== '3d'; globe.hidden = m === '3d';
+  if (m === '3d' && !init3D()) { m = 'flat'; $('#globe3d').hidden = true; globe.hidden = false; }
+  state.mode = m;
+  updateModeLabel();
+  m === '3d' ? resize3D() : layout();
+}
+
+function valid(n = state.step) {
+  if (n >= 1 && n <= 3) return !!state.a[n];
+  if (n === 5) return !!state.pin;
+  return true;
+}
+function refreshNav() {
+  const n = state.step;
+  $('#nav').hidden = n === 0 || n === 6;
+  $('#next').disabled = !valid();
+  $('#next').textContent = n === 5 ? t('nav.profile') : t('nav.next');
+  $('#hint').textContent = valid() ? '' : (n === 5 ? t('map.empty') : t('nav.pick'));
+}
+function updateCount() {
+  const n = state.step;
+  $('#count').textContent = n >= 1 && n <= 5 ? t('count', { n }) : (n === 6 ? t('res.h') : '');
+}
+function go(n) {
+  if (n > state.step && !valid()) return toast(state.step === 5 ? t('map.empty') : t('nav.pick'), 'error');
+  state.step = n;
+  $$('.step').forEach(s => s.hidden = +s.dataset.step !== n);
+  $('#bar').style.transform = `scaleX(${n / 6})`;
+  $('.progress').setAttribute('aria-valuenow', Math.round(n / 6 * 100));
+  updateCount();
+  if (n === 6) showResults();
+  cancelAnimationFrame(G.raf);
+  if (n === 5) { setMode(state.mode); G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  refreshNav();
+  scrollTo({ top: 0, behavior: 'smooth' });
+  $(`[data-step="${n}"] h1, [data-step="${n}"] h2`)?.focus({ preventScroll: true });
+}
+
+/* ===== Perfil ===== */
+function calculateProfile() {
+  const { 1: q1, 2: q2, 3: q3, 4: q4 } = state.a, score = {};
+  const add = (list, w) => list.forEach(x => score[x] = (score[x] || 0) + w);
+  add([q1], 4);
+  add({ tropical: ['playa', 'selva', 'islas'], mediterraneo: ['playa', 'ciudad', 'islas'], templado: ['ciudad', 'montana', 'selva'], frio: ['montana', 'ciudad'], seco: ['desierto', 'montana'] }[q2], 3);
+  add({ senderismo: ['montana', 'selva'], snorkel: ['playa', 'islas'], cultura: ['ciudad'], gastronomia: ['ciudad', 'playa', 'selva'], fotografia: ['montana', 'desierto', 'selva', 'ciudad'], deportes: ['playa', 'montana', 'selva'], wellness: ['playa', 'montana', 'ciudad'], 'vida-nocturna': ['ciudad', 'playa'], roadtrip: ['desierto', 'montana'], voluntariado: ['selva', 'ciudad', 'montana'] }[q3], 3);
+  add([['selva', 'playa', 'montana'], ['ciudad', 'playa', 'montana'], ['ciudad', 'islas', 'montana'], ['islas', 'playa', 'desierto']][TIERS.findIndex(x => q4 <= x[2])], 2);
+
+  const [[top], [second]] = Object.entries(score).sort((a, b) => b[1] - a[1]).concat([[]]);
+  const level = q4 < 800 ? 'low' : q4 > 3000 ? 'high' : 'medium';
+  const rules = {
+    playa: 'amante-playa', islas: 'amante-playa',
+    montana: { high: 'aventurero-extremo', medium: 'explorador-natural', low: 'fotografo-viajero' },
+    selva: { high: 'aventurero-extremo', medium: 'explorador-natural', low: 'fotografo-viajero' },
+    ciudad: { high: 'urbanita-cultural', medium: 'nomada-gastronomico', low: 'viajero-bienestar' },
+    desierto: { high: 'explorador-estelar', medium: 'fotografo-viajero', low: 'explorador-natural' }
+  };
+  let key = typeof rules[top] === 'string' ? rules[top] : rules[top]?.[level] || 'explorador-natural';
+  if (second && score[second] > score[top] * .65) {
+    const combos = { 'playa-ciudad': 'nomada-gastronomico', 'ciudad-playa': 'nomada-gastronomico', 'montana-selva': 'aventurero-extremo', 'selva-montana': 'aventurero-extremo', 'desierto-montana': 'explorador-estelar', 'montana-desierto': 'explorador-estelar', 'playa-selva': 'viajero-bienestar', 'selva-playa': 'viajero-bienestar', 'ciudad-montana': 'fotografo-viajero', 'montana-ciudad': 'fotografo-viajero' };
+    key = combos[`${top}-${second}`] || key;
+  }
+  const [icon, tags] = PROFILES[key];
+  return { key, icon, tags };
+}
+
+function showResults() {
+  const p = calculateProfile(), zone = nearestZone(state.pin);
+  const label = n => t(`o.${state.a[n]}.0`);
+  const pool = [...DESTS.filter(d => p.tags.includes(d.type)), ...DESTS.filter(d => !p.tags.includes(d.type))];
+  const picks = pool.sort((a, b) => (b.type === zone[1]) - (a.type === zone[1])).slice(0, 6);
+  const { pre, name } = zoneParts(zone);
+
+  $('#results').innerHTML = `
+    <div class="card">
+      <div class="profile"><div class="big" aria-hidden="true">${p.icon}</div><div><h3>${t(`p.${p.key}.0`)}</h3><p class="sub" style="margin:0">${t('res.profile')}</p></div></div>
+      <div class="tags">${p.tags.map(x => `<span class="tag">${t('tag.' + x)}</span>`).join('')}</div>
+      <p>${t(`p.${p.key}.1`)}</p>
+    </div>
+    <div class="card">
+      <h3>${t('res.dests')}</h3><p class="sub">${t('res.destsSub')}</p>
+      <div class="dests">${picks.map(d => `<article class="dest"><img src="${d.img}" alt="${t(`d.${d.id}.0`)}" loading="lazy" onerror="this.remove()"><span><b>${t(`d.${d.id}.0`)}</b>${t(`d.${d.id}.1`)}</span></article>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h3>${t('res.summary')}</h3><p class="sub">${t('res.summarySub')}</p>
+      <div class="summary">
+        <div><small>${t('res.type')}</small>${label(1)}</div><div><small>${t('res.climate')}</small>${label(2)}</div>
+        <div><small>${t('res.activity')}</small>${label(3)}</div><div><small>${t('res.budget')}</small>${t('res.perWeek', { v: fmt(state.a[4]) })}</div>
+        <div><small>${t('res.pin')}</small>${cap(pre + name)}</div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn primary" data-a="plan">${t('res.plan')}</button>
+      <button class="btn" data-a="save">${t('res.save')}</button>
+      <button class="btn" data-a="share">${t('res.share')}</button>
+      <button class="btn ghost" data-a="restart">${t('res.restart')}</button>
+    </div>`;
+  state.profile = p;
+}
+
+/* ===== Cambio de idioma ===== */
+function setLang(l) {
+  LANG = DICT[l] ? l : 'es';
+  try { localStorage.setItem('goad-lang', LANG); } catch {}
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  $('#lang').value = LANG;
+  applyStatic();
+  buildQuestions();
+  buildTiers();
+  setBudget(state.a[4]);
+  updateZone();
+  updateCount();
+  updateModeLabel();
+  refreshNav();
+  if (state.step === 6 && state.pin) showResults();
+}
+
+/* ===== Acciones de los botones (un solo listener) ===== */
+const actions = {
+  next: () => go(state.step + 1),
+  prev: () => go(state.step - 1),
+  skip: () => openUrl('skip', t('toast.skip')),
+  login: () => openUrl('login', t('toast.login')),
+  plan: () => openUrl('plan', t('toast.plan')),
+  'spin-l': () => { G.vel = 700; T.vy = 2.2; G.auto = false; },
+  'spin-r': () => { G.vel = -700; T.vy = -2.2; G.auto = false; },
+  mode: () => setMode(state.mode === '3d' ? 'flat' : '3d'),
+  clear: () => {
+    state.pin = null; placePins(); refreshNav();
+    updateZone(); $('#clear').hidden = true;
+  },
+  save() {
+    try {
+      localStorage.setItem('goad-perfil', JSON.stringify({ perfil: state.profile.key, respuestas: state.a, marca: state.pin }));
+      toast(t('toast.saved'));
+    } catch { toast(t('toast.saveErr'), 'error'); }
+  },
+  async share() {
+    const data = { title: t('share.title'), text: t('share.text', { p: t(`p.${state.profile.key}.0`), i: state.profile.icon }), url: location.href };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(location.href); toast(t('toast.copied')); }
+    } catch (e) { if (e.name !== 'AbortError') toast(t('toast.shareErr'), 'error'); }
+  },
+  restart() {
+    state.a = { 1: null, 2: null, 3: null, 4: 1500 }; state.pin = null; state.profile = null;
+    $$('.option').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    actions.clear(); setBudget(1500); go(0);
+  }
+};
+
+document.addEventListener('click', e => {
+  const opt = e.target.closest('.option');
+  if (opt) return choose(opt);
+  const tier = e.target.closest('.tier');
+  if (tier) return setBudget(tier.dataset.v);
+  const btn = e.target.closest('[data-a]');
+  if (btn) actions[btn.dataset.a]?.();
+});
+
+/* ===== Inicio ===== */
+if (ASSETS.logo.length > 100) $('#logo').src = ASSETS.logo; else $('#logo').removeAttribute('src');
+if (ASSETS.map.length > 100) strip.style.backgroundImage = `url("${ASSETS.map}")`;
+
+$('#lang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('#lang').addEventListener('change', e => setLang(e.target.value));
+$('#budget').addEventListener('input', e => setBudget(e.target.value));
+setLang(detectLang());
+go(0);
+</script>
+</body>
+</html>
